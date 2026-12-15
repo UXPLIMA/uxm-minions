@@ -1,0 +1,7 @@
+# Libraries only this plugin uses; everything else comes from the uxm catalog.
+
+[versions]
+netty-transport = "4.2.15.Final"
+
+[libraries]
+netty-transport = { module = "io.netty:netty-transport", version.ref = "netty-transport" }
