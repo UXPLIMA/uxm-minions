@@ -4,6 +4,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
+import com.uxplima.minions.application.message.Keys;
 import com.uxplima.uxmlib.health.HealthCheck;
 import com.uxplima.uxmlib.health.HealthResult;
 
@@ -16,8 +17,7 @@ public final class PluginHealth {
                 "storage",
                 () -> answers.getAsBoolean()
                         ? HealthResult.ok(where.get())
-                        : HealthResult.fail(
-                                "the storage did not answer: no minion, stock or bank can be read or written"));
+                        : HealthResult.fail(Keys.DOCTOR_STORAGE_SILENT));
     }
 
     public static HealthCheck types(IntSupplier read, IntSupplier refused) {
@@ -25,11 +25,11 @@ public final class PluginHealth {
             int found = read.getAsInt();
             int problems = refused.getAsInt();
             if (found == 0) {
-                return HealthResult.fail("no minion type was read: nothing on this server can be placed");
+                return HealthResult.fail(Keys.DOCTOR_TYPES_NONE);
             }
             return problems == 0
-                    ? HealthResult.ok(found + " types read")
-                    : HealthResult.warn(found + " types read and " + problems + " files were refused: see the console");
+                    ? HealthResult.ok(Keys.DOCTOR_TYPES_READ, "found", found)
+                    : HealthResult.warn(Keys.DOCTOR_TYPES_REFUSED, "found", found, "problems", problems);
         });
     }
 
@@ -37,24 +37,24 @@ public final class PluginHealth {
         return check(
                 "economy",
                 () -> available.getAsBoolean()
-                        ? HealthResult.ok("an economy answered")
-                        : HealthResult.warn("no economy answered: a seller minion pays nothing"));
+                        ? HealthResult.ok(Keys.DOCTOR_ECONOMY_PRESENT)
+                        : HealthResult.warn(Keys.DOCTOR_ECONOMY_ABSENT));
     }
 
     public static HealthCheck claims(BooleanSupplier installed) {
         return check(
                 "claims",
                 () -> installed.getAsBoolean()
-                        ? HealthResult.ok("a claim plugin answered")
-                        : HealthResult.ok("no claim plugin is installed, so the land rules do nothing"));
+                        ? HealthResult.ok(Keys.DOCTOR_CLAIMS_PRESENT)
+                        : HealthResult.ok(Keys.DOCTOR_CLAIMS_ABSENT));
     }
 
     public static HealthCheck windows(java.util.function.IntSupplier read) {
         return check("windows", () -> {
             int count = read.getAsInt();
             return count == 0
-                    ? HealthResult.fail("no window was read: nothing this plugin draws can open")
-                    : HealthResult.ok(count + " read");
+                    ? HealthResult.fail(Keys.DOCTOR_WINDOWS_NONE)
+                    : HealthResult.ok(Keys.DOCTOR_WINDOWS_READ, "count", count);
         });
     }
 
@@ -62,9 +62,8 @@ public final class PluginHealth {
         return check(
                 "placeholders",
                 () -> published.getAsBoolean()
-                        ? HealthResult.ok("published")
-                        : HealthResult.warn("PlaceholderAPI is not on this server, so our placeholders publish"
-                                + " nothing: every other part of the plugin works"));
+                        ? HealthResult.ok(Keys.DOCTOR_PLACEHOLDERS_PUBLISHED)
+                        : HealthResult.warn(Keys.DOCTOR_PLACEHOLDERS_ABSENT));
     }
 
     private static HealthCheck check(String name, Supplier<HealthResult> answer) {
