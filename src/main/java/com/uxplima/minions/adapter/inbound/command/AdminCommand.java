@@ -42,12 +42,13 @@ import com.uxplima.uxmlib.command.annotation.annotations.FromConfig;
 import com.uxplima.uxmlib.command.annotation.annotations.Permission;
 import com.uxplima.uxmlib.command.annotation.annotations.PlayerOnly;
 import com.uxplima.uxmlib.command.annotation.annotations.Subcommand;
+import com.uxplima.uxmlib.health.HealthLines;
 import com.uxplima.uxmlib.health.HealthReport;
 import com.uxplima.uxmlib.text.Text;
 import com.uxplima.uxmlib.text.message.Messages;
 import org.jspecify.annotations.Nullable;
 
-@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmminions", description = "Administer the minions")
+@FromConfig(value = AdminCommand.KEY, fallbackName = "uxmminions", description = "Manage the minions")
 public final class AdminCommand {
 
     public static final String KEY = "uxmminions";
@@ -137,7 +138,7 @@ public final class AdminCommand {
         messages.send(sender.bukkit(), Keys.USAGE);
     }
 
-    @FromConfig(value = "give", fallbackName = "give", description = "Give a minion to a player, at a level")
+    @FromConfig(value = "give", fallbackName = "give", description = "Give a player a minion")
     @Permission("uxmminions.admin.give")
     public void give(
             Sender sender,
@@ -192,7 +193,7 @@ public final class AdminCommand {
         return new BlockPosition(target.getWorld().getName(), where.getBlockX(), where.getBlockY(), where.getBlockZ());
     }
 
-    @FromConfig(value = "find", fallbackName = "find", description = "Where one minion stands, by its stable id")
+    @FromConfig(value = "find", fallbackName = "find", description = "Show where a minion stands")
     @Permission("uxmminions.admin.find")
     public void find(Sender sender, @Arg("id") String id) {
         lane.reply(
@@ -200,7 +201,7 @@ public final class AdminCommand {
                 () -> aboutMinion(id, minion -> Reply.of(Keys.ADMIN_FOUND, CommandReads.whereItStands(minion))));
     }
 
-    @FromConfig(value = "open", fallbackName = "open", description = "Open one minion's panel from the operator's side")
+    @FromConfig(value = "open", fallbackName = "open", description = "Open a minion's menu as staff")
     @Permission("uxmminions.admin.open")
     @PlayerOnly
     public void open(Sender sender, @Arg("id") String id) {
@@ -220,7 +221,7 @@ public final class AdminCommand {
         menu.openAdmin(CommandReads.player(sender), target.getUniqueId());
     }
 
-    @FromConfig(value = "remove", fallbackName = "remove", description = "Take one minion away")
+    @FromConfig(value = "remove", fallbackName = "remove", description = "Remove a minion")
     @Permission("uxmminions.admin.remove")
     public void remove(Sender sender, @Arg("id") String id) {
         UUID actor = actorOf(sender);
@@ -250,10 +251,7 @@ public final class AdminCommand {
                 Text.placeholder("id", removed.get().toString()));
     }
 
-    @FromConfig(
-            value = "restore",
-            fallbackName = "restore",
-            description = "Give one minion back to its owner as an item")
+    @FromConfig(value = "restore", fallbackName = "restore", description = "Give a minion back to its owner as an item")
     @Permission("uxmminions.admin.restore")
     public void restore(Sender sender, @Arg("id") String id) {
         UUID actor = actorOf(sender);
@@ -321,10 +319,7 @@ public final class AdminCommand {
         record NoType(String type) implements Restored {}
     }
 
-    @FromConfig(
-            value = "slots",
-            fallbackName = "slots",
-            description = "Grant one player extra minion slots, on top of the total")
+    @FromConfig(value = "slots", fallbackName = "slots", description = "Give a player extra minion slots")
     @Permission("uxmminions.admin.slots")
     public void slots(Sender sender, @Arg("player") Player target, @Arg("amount") int amount) {
         UUID who = target.getUniqueId();
@@ -339,10 +334,7 @@ public final class AdminCommand {
                 Keys.GRANTED, Text.placeholder("player", name), Text.placeholder("amount", String.valueOf(amount)));
     }
 
-    @FromConfig(
-            value = "ledger",
-            fallbackName = "ledger",
-            description = "What one player's minions have paid them, or what one minion has paid its owner")
+    @FromConfig(value = "ledger", fallbackName = "ledger", description = "See what a player's minions have earned")
     @Permission("uxmminions.admin.ledger")
     public void adminLedger(Sender sender, @Arg("player") @SuggestUsing(PlayerNames.KEY) String who) {
         lane.reply(sender, () -> ledgerFor(sender.bukkit(), who));
@@ -360,10 +352,7 @@ public final class AdminCommand {
         return earnings.forOwner(reader, target.getUniqueId());
     }
 
-    @FromConfig(
-            value = "migrate",
-            fallbackName = "migrate",
-            description = "Read another plugin's data and write our own rows")
+    @FromConfig(value = "migrate", fallbackName = "migrate", description = "Import minions from another plugin")
     @Permission("uxmminions.admin.migrate")
     public void migrate(
             Sender sender, @Arg("from") String from, @Arg(value = "source", optional = true, def = "") String source) {
@@ -405,7 +394,7 @@ public final class AdminCommand {
         return done;
     }
 
-    @FromConfig(value = "editor", fallbackName = "editor", description = "Open the in game editor")
+    @FromConfig(value = "editor", fallbackName = "editor", description = "Open the editor")
     @Permission("uxmminions.admin.editor")
     @PlayerOnly
     public void editor(Sender sender) {
@@ -416,10 +405,7 @@ public final class AdminCommand {
         editor.open(CommandReads.player(sender));
     }
 
-    @FromConfig(
-            value = "reload",
-            fallbackName = "reload",
-            description = "Re-read every file, and say what that changed")
+    @FromConfig(value = "reload", fallbackName = "reload", description = "Reload every file and show what changed")
     @Permission("uxmminions.admin.reload")
     public void reload(Sender sender) {
         long startedAt = System.nanoTime();
@@ -444,18 +430,16 @@ public final class AdminCommand {
         }
     }
 
-    @FromConfig(
-            value = "doctor",
-            fallbackName = "doctor",
-            description = "Say how this plugin is, in one line per thing that can be wrong")
+    @FromConfig(value = "doctor", fallbackName = "doctor", description = "Check the plugin and list any problem")
     @Permission("uxmminions.admin.doctor")
     public void doctor(Sender sender) {
         messages.send(sender.bukkit(), Keys.DOCTOR_HEADER);
-        lane.reply(sender, () -> said(HealthReport.run(health.get())));
+        lane.reply(sender, () -> said(sender, HealthReport.run(health.get())));
     }
 
-    private Reply said(HealthReport report) {
+    private Reply said(Sender sender, HealthReport report) {
         Reply lines = Reply.nothing();
+        HealthLines words = new HealthLines(messages, Keys.DOCTOR_CHECKS);
         for (HealthReport.Entry entry : report.entries()) {
             lines = lines.and(
                     switch (entry.result().status()) {
@@ -463,13 +447,13 @@ public final class AdminCommand {
                         case WARN -> Keys.DOCTOR_WARN;
                         case FAIL -> Keys.DOCTOR_FAIL;
                     },
-                    Text.placeholder("check", entry.name()),
-                    Text.placeholder("said", entry.result().message()));
+                    Text.component("check", words.name(sender.bukkit(), entry)),
+                    Text.component("said", words.said(sender.bukkit(), entry)));
         }
         return lines.and(report.hasFailure() ? Keys.DOCTOR_UNWELL : Keys.DOCTOR_WELL);
     }
 
-    @FromConfig(value = "version", fallbackName = "version", description = "Read the version this server runs")
+    @FromConfig(value = "version", fallbackName = "version", description = "Show the plugin version")
     @Permission("uxmminions.admin.version")
     public void version(Sender sender) {
         messages.send(sender.bukkit(), Keys.VERSION, Text.placeholder("version", version));
