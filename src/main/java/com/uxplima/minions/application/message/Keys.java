@@ -19,6 +19,7 @@ public enum Keys implements MessageKey {
     DOCTOR_CHECK_CLAIMS("admin.doctor.check.claims", "claims"),
     DOCTOR_CHECK_WINDOWS("admin.doctor.check.windows", "menus"),
     DOCTOR_CHECK_PLACEHOLDERS("admin.doctor.check.placeholders", "placeholders"),
+    DOCTOR_STORAGE_ANSWERED("admin.doctor.storage.answered", "the database answered: <where>"),
     DOCTOR_STORAGE_SILENT(
             "admin.doctor.storage.silent", "the storage did not answer, so no minion, stock or bank works"),
     DOCTOR_TYPES_NONE("admin.doctor.types.none", "no minion type was read, so no minion can be placed"),
